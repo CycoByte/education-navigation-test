@@ -16,10 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.akelius.university.mobile.core.ui.AppTopBar
 import com.akelius.university.mobile.core.ui.MainContentHolder
 import com.akelius.university.mobile.core.ui.UserProfileView
@@ -31,6 +32,7 @@ fun NewLearningPathView(
     navigateToChapter: () -> Unit
 ) {
 
+    val backStack = rememberNavBackStack(elements = arrayOf(PathViewDestinations.PathView))
     val navController = rememberNavController()
     val currentBackstack by navController.currentBackStackEntryFlow.collectAsState(null)
 
@@ -47,9 +49,12 @@ fun NewLearningPathView(
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = currentBackstack?.destination?.hasRoute(PathViewDestinations.PathView::class) == true,
+                    selected = backStack.last() is PathViewDestinations.PathView,//currentBackstack?.destination?.hasRoute(PathViewDestinations.PathView::class) == true,
                     onClick = {
-                        navController.popBackStack(PathViewDestinations.PathView::class, inclusive = false)
+                        backStack.removeIf {
+                            it !is PathViewDestinations.PathView
+                        }
+                        //navController.popBackStack(PathViewDestinations.PathView::class, inclusive = false)
                     },
                     icon = {
                         Icon(
@@ -63,13 +68,17 @@ fun NewLearningPathView(
                     alwaysShowLabel = false
                 )
                 NavigationBarItem(
-                    selected = currentBackstack?.destination?.hasRoute(PathViewDestinations.IndexView::class) == true,
+                    selected = backStack.last() is PathViewDestinations.IndexView,
                     onClick = {
-                        navController.navigate(PathViewDestinations.IndexView) {
-                            popUpTo<PathViewDestinations.PathView>() {
-                                inclusive = false
-                            }
+                        backStack.removeIf {
+                            it !is PathViewDestinations.PathView
                         }
+                        backStack.add(PathViewDestinations.IndexView)
+//                        navController.navigate(PathViewDestinations.IndexView) {
+//                            popUpTo<PathViewDestinations.PathView>() {
+//                                inclusive = false
+//                            }
+//                        }
                     },
                     icon = {
                         Icon(
@@ -83,13 +92,12 @@ fun NewLearningPathView(
                     alwaysShowLabel = false
                 )
                 NavigationBarItem(
-                    selected = currentBackstack?.destination?.hasRoute(PathViewDestinations.ProfileView::class) == true,
+                    selected = backStack.last() is PathViewDestinations.ProfileView,
                     onClick = {
-                        navController.navigate(PathViewDestinations.ProfileView) {
-                            popUpTo<PathViewDestinations.PathView> {
-                                inclusive = false
-                            }
+                        backStack.removeIf {
+                            it !is PathViewDestinations.PathView
                         }
+                        backStack.add(PathViewDestinations.ProfileView)
                     },
                     icon = {
                         Icon(
@@ -105,22 +113,28 @@ fun NewLearningPathView(
             }
         }
     ) {
-        NavHost(
-            navController = navController,
-            startDestination = PathViewDestinations.PathView
-        ) {
-            composable<PathViewDestinations.PathView> {
-                PathView(
-                    openChapter = navigateToChapter
-                )
+
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                //rememberViewModelStoreNavEntryDecorator()
+            ),
+            entryProvider = entryProvider {
+                entry<PathViewDestinations.PathView> {
+                    PathView(
+                        openChapter = navigateToChapter
+                    )
+                }
+                entry<PathViewDestinations.IndexView> { key ->
+                    IndexView()
+                }
+                entry<PathViewDestinations.ProfileView> {
+                    UserProfileView()
+                }
             }
-            composable<PathViewDestinations.IndexView> {
-                IndexView()
-            }
-            composable<PathViewDestinations.ProfileView> {
-                UserProfileView()
-            }
-        }
+        )
     }
 }
 
