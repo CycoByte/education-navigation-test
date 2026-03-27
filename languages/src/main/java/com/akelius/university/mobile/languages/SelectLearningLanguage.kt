@@ -18,18 +18,18 @@ fun SelectLearningLanguage(
         modifier = Modifier
             .fillMaxSize(),
         topBar = {
-            AppTopBar("level select")
+            AppTopBar("select language")
         }
     ) {
         Column() {
             Text(
-                text = "This is languages mountain view"
+                text = "This is languages selection - Roger"
             )
             Button(
                 onClick = onSelectComplete
             ) {
                 Text(
-                    text = "Select level"
+                    text = "Select"
                 )
             }
         }

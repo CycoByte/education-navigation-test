@@ -11,6 +11,7 @@ import com.akelius.university.mobile.core.ui.MainContentHolder
 import com.akelius.university.mobile.languages.navigation.LanguagesDestinations
 import com.akelius.university.mobile.languages.navigation.languagesNavigation
 import com.akelius.university.mobile.math.navigation.MathDestinations
+import com.akelius.university.mobile.math.navigation.mathNavigation
 import com.akelius.university.mobile.navigationtest.navigation.RootDestinations
 import com.akelius.university.mobile.navigationtest.platform.PlatformSelectView
 
@@ -52,6 +53,12 @@ fun EducationApp() {
             }
         )
 
+        mathNavigation(
+            navController = navController,
+            navigateToConsumerKit = {
+                navController.navigate(RootDestinations.ConsumerKitWrapper)
+            }
+        )
     }
 
 }

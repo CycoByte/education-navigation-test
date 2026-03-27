@@ -8,7 +8,7 @@ import com.akelius.university.mobile.core.ui.MainContentHolder
 
 @Composable
 fun MyProgressView(
-    onOpenConsumerKit: () -> Unit
+    navigatToChapterList: () -> Unit
 ) {
     MainContentHolder(
         topBar = {
@@ -16,9 +16,9 @@ fun MyProgressView(
         }
     ) {
         Button(
-            onClick = onOpenConsumerKit
+            onClick = navigatToChapterList
         ) {
-            Text("open CKW")
+            Text("open chapter list")
         }
     }
 }

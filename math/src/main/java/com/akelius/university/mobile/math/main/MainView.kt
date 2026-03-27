@@ -3,9 +3,8 @@ package com.akelius.university.mobile.math.main
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -27,6 +26,7 @@ import com.akelius.university.mobile.math.SearchView
 fun MainView(
     onNavigateBack: () -> Unit,
     onNavigateToConsumerKit: () -> Unit,
+    navigateToChapterList: () -> Unit,
     navigateToFilter: () -> Unit
 ) {
     val navController = rememberNavController()
@@ -45,13 +45,13 @@ fun MainView(
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    selected = currentBackstack?.destination?.hasRoute(MainDestinations.UserProfile::class) == true,
+                    selected = currentBackstack?.destination?.hasRoute(MainDestinations.Search::class) == true,
                     onClick = {
                         navController.popBackStack(MainDestinations.Search::class, inclusive = false)
                     },
                     icon = {
                         Icon(
-                            imageVector = Icons.Default.Call,
+                            imageVector = Icons.Default.Search,
                             contentDescription = null
                         )
                     },
@@ -114,7 +114,7 @@ fun MainView(
             }
             composable<MainDestinations.Progress> {
                 MyProgressView(
-                    onOpenConsumerKit = onNavigateToConsumerKit
+                    navigatToChapterList = navigateToChapterList
                 )
             }
             composable<MainDestinations.UserProfile> {
